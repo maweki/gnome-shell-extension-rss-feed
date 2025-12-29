@@ -21,8 +21,6 @@
  * along with gnome-shell-extension-rss-feed.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-const Lang = imports.lang;
-
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 const Base = Me.imports.parsers.base;
 const Log = Me.imports.logger;
@@ -30,27 +28,14 @@ const Log = Me.imports.logger;
 /*
  *  RDF (RSS 1.0) parser class
  */
-const RdfParser = new Lang.Class({
-
-    Name: 'RdfParser',
-    Extends: Base.BaseParser,
-
-    /*
-     *  Initialize the instance of RdfParser class
-     *  root - root element of feed file
-     */
-    _init: function(root) {
-        this.parent(root);
+const RdfParser = class RdfParser extends Base.BaseParser {
+    constructor(root) {
+        super(root);
         Log.Debug("RDF (RSS 1.0) parser");
-    },
+    }
 
-    /*
-     *  Parse feed file
-     */
-    parse: function() {
-
+    parse() {
         for (let i = 0; i < this._root.childElements.length; i++) {
-
             if (this._root.childElements[i].name == 'channel') {
                 this._parsePublisher(this._root.childElements[i].childElements);
             }
@@ -58,15 +43,10 @@ const RdfParser = new Lang.Class({
                 this._parseItem(this._root.childElements[i].childElements);
             }
         }
-    },
+    }
 
-    /*
-     *  Parse publisher
-     */
-    _parsePublisher: function(childElements) {
-
+    _parsePublisher(childElements) {
         for (let i = 0; i < childElements.length; i++) {
-
             if (childElements[i].name == 'title') {
                 this.Publisher.Title = childElements[i].text;
                 //Log.Debug("Publisher Title: " + this.Publisher.Title);
@@ -84,17 +64,12 @@ const RdfParser = new Lang.Class({
                 //Log.Debug("Publisher Date: " + this.Publisher.PublishDate);
             }
         }
-    },
+    }
 
-    /*
-     *  Parse item
-     */
-    _parseItem: function(itemElements) {
-
+    _parseItem(itemElements) {
         let item = this._initItem();
 
         for (let i = 0; i < itemElements.length; i++) {
-
             if (itemElements[i].name == 'title') {
                 item.Title = itemElements[i].text;
                 //Log.Debug("Item Title: " + item.Title);
@@ -123,4 +98,4 @@ const RdfParser = new Lang.Class({
 
         this.Items.push(item);
     }
-});
+};

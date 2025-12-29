@@ -25,7 +25,6 @@ const ExtensionUtils = imports.misc.extensionUtils;
 const Gio = imports.gi.Gio;
 const GObject = imports.gi.GObject;
 const Gtk = imports.gi.Gtk;
-const Lang = imports.lang;
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 const Convenience = Me.imports.convenience;
 const Settings = Convenience.getSettings();
@@ -44,18 +43,14 @@ const ITEMS_VISIBLE_KEY = 'items-visible';
 /*
  *	RssFeedSettingsWidget class for settings widget
  */
-const RssFeedSettingsWidget = new GObject.Class({
-
-	Name: 'RssFeed.Prefs.RssFeedSettingsWidget',
-	GTypeName: 'RssFeedSettingsWidget',
-	Extends: Gtk.Box,
+const RssFeedSettingsWidget = GObject.registerClass({ GTypeName: 'RssFeed.Prefs.RssFeedSettingsWidget' }, class RssFeedSettingsWidget extends Gtk.Box {
 
 	/*
 	 *	Initialize new instance of RssFeedSettingsWidget class
 	 */
-	_init : function(params) {
+	_init(params) {
 
-		this.parent(params);
+		super._init(params);
 		this.orientation = Gtk.Orientation.VERTICAL;
 		this.margin = 12;
 
@@ -116,19 +111,19 @@ const RssFeedSettingsWidget = new GObject.Class({
 		toolbar.set_icon_size(1);
 
 		let delButton = new Gtk.ToolButton({ icon_name: 'list-remove-symbolic' });
-		delButton.connect('clicked', Lang.bind(this, this._deleteSelected));
+		delButton.connect('clicked', this._deleteSelected.bind(this));
 		toolbar.add(delButton);
 
 		let editButton = new Gtk.ToolButton({ icon_name: 'edit-symbolic' });
-		editButton.connect('clicked', Lang.bind(this, this._editSelected));
+		editButton.connect('clicked', this._editSelected.bind(this));
 		toolbar.add(editButton);
 
 		let newButton = new Gtk.ToolButton({ icon_name: 'list-add-symbolic' });
-		newButton.connect('clicked', Lang.bind(this, this._createNew));
+		newButton.connect('clicked', this._createNew.bind(this));
 		toolbar.add(newButton);
 
 		this.add(toolbar);
-	},
+	}
 
 	/*
 	 *	Creates modal dialog when adding new or editing RSS source
@@ -136,8 +131,7 @@ const RssFeedSettingsWidget = new GObject.Class({
 	 *	text - text in dialog
 	 *	onOkButton - callback on OK button clicked
 	 */
-	_createDialog: function(title, text, onOkButton) {
-
+	_createDialog(title, text, onOkButton) {
 		let dialog = new Gtk.Dialog({title: title});
 		dialog.set_modal(true);
 		dialog.set_resizable(false);
@@ -148,13 +142,13 @@ const RssFeedSettingsWidget = new GObject.Class({
 		this._entry.margin_bottom = 12;
 		this._entry.width_chars = 40;
 
-		this._entry.connect("changed", Lang.bind(this, function() {
+		this._entry.connect("changed", () => {
 
 			if (this._entry.get_text().length === 0)
 				this._okButton.sensitive = false;
 			else
 				this._okButton.sensitive = true;
-		}));
+		});
 
 		dialog.add_button(Gtk.STOCK_CANCEL, 0);
 		this._okButton = dialog.add_button(Gtk.STOCK_OK, 1);	// default
@@ -167,24 +161,23 @@ const RssFeedSettingsWidget = new GObject.Class({
 		//dialog_area.pack_start(label, 0, 0, 0);
 		dialog_area.pack_start(this._entry, 0, 0, 0);
 
-		dialog.connect("response", Lang.bind(this, function(w, response_id) {
+dialog.connect("response", (w, response_id) => {
 
-			if (response_id) {	// button OK
+			if (response_id) { 	// button OK
 				onOkButton();
 			}
 
 			dialog.hide();
-		}));
+		});
 
 		dialog.show_all();
-	},
+	}
 
 	/*
 	 *	On create new clicked callback
 	 */
-	_createNew: function() {
-
-		this._createDialog(_("New RSS Feed source"), '', Lang.bind(this, function() {
+	_createNew() {
+		this._createDialog(_("New RSS Feed source"), '', () => {
 
 			// update tree view
 			let iter = this._store.append();
@@ -197,41 +190,38 @@ const RssFeedSettingsWidget = new GObject.Class({
 
 			feeds.push(this._entry.get_text());
 			Settings.set_strv(RSS_FEEDS_LIST_KEY, feeds);
-		}));
-	},
+		});
+	}
 
 	/*
 	 *	On edit clicked callback
 	 */
-	_editSelected: function() {
-
+	_editSelected() {
 		let [any, model, iter] = this._actor.get_selection().get_selected();
 
 		if (any) {
-			this._createDialog(_("Edit RSS Feed source"), model.get_value(iter, COLUMN_ID),
-			Lang.bind(this, function() {
-				// update tree view
-				this._store.set_value(iter, COLUMN_ID, this._entry.get_text());
+			this._createDialog(_("Edit RSS Feed source"), model.get_value(iter, COLUMN_ID), () => {
+			// update tree view
+			this._store.set_value(iter, COLUMN_ID, this._entry.get_text());
 
-				// update settings
-				let index = model.get_path(iter).get_indices();
-				let feeds = Settings.get_strv(RSS_FEEDS_LIST_KEY);
-				if (feeds == null)
-					feeds = new Array();
+			// update settings
+			let index = model.get_path(iter).get_indices();
+			let feeds = Settings.get_strv(RSS_FEEDS_LIST_KEY);
+			if (feeds == null)
+				feeds = new Array();
 
-				if (index < feeds.length) {
-					feeds[index] = this._entry.get_text();
-					Settings.set_strv(RSS_FEEDS_LIST_KEY, feeds);
-				}
-			}));
+			if (index < feeds.length) {
+				feeds[index] = this._entry.get_text();
+				Settings.set_strv(RSS_FEEDS_LIST_KEY, feeds);
+			}
+		});
 		}
-	},
+	}
 
 	/*
 	 *	On delete clicked callback
 	 */
-	_deleteSelected: function() {
-
+	_deleteSelected() {
 		let [any, model, iter] = this._actor.get_selection().get_selected();
 
 		if (any) {
@@ -250,13 +240,12 @@ const RssFeedSettingsWidget = new GObject.Class({
 				Settings.set_strv(RSS_FEEDS_LIST_KEY, feeds);
 			}
 		}
-	},
+	}
 
 	/*
 	 *	Loads RSS feeds entries from gsettings structure
 	 */
-	_loadStoreFromSettings: function() {
-
+	_loadStoreFromSettings() {
 		let feeds = Settings.get_strv(RSS_FEEDS_LIST_KEY);
 
 		if (feeds) {

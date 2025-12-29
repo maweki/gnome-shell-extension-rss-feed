@@ -22,7 +22,6 @@
  */
 
 const Gio = imports.gi.Gio;
-const Lang = imports.lang;
 const PopupMenu = imports.ui.popupMenu;
 const Util = imports.misc.util;
 
@@ -34,22 +33,14 @@ const Encoder = Me.imports.encoder.getInstance();
  *  RssPopupMenuItem class that extends PopupMenuItem to provide RSS feed specific functionality
  *  After click on this popum menu item, default browser is opened with RSS article
  */
-const RssPopupMenuItem = new Lang.Class({
+const RssPopupMenuItem = class RssPopupMenuItem extends PopupMenu.PopupMenuItem {
 
-    Name: 'RssPopupMenuItem',
-    Extends: PopupMenu.PopupMenuItem,
-
-    /*
-     *  Initialize instance of RssPopupMenuItem class
-     *  item - RSS feed item
-     */
-    _init: function(item) {
-
+    constructor(item) {
         let title = item.Title;
         if (title.length > 128)
             title = title.substr(0, 128) + "...";
 
-        this.parent(Encoder.htmlDecode(title));
+        super(Encoder.htmlDecode(title));
 
         this._link = item.HttpLink;
 
@@ -62,10 +53,9 @@ const RssPopupMenuItem = new Lang.Class({
             return;
         }
 
-        this.connect('activate', Lang.bind(this, function() {
-
+        this.connect('activate', () => {
             Log.Debug("Opening browser with link " + this._link);
             Util.trySpawnCommandLine(this._browser + ' ' + this._link);
-        }));
+        });
     }
-});
+};

@@ -21,7 +21,6 @@
  * along with gnome-shell-extension-rss-feed.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-const Lang = imports.lang;
 const PopupMenu = imports.ui.popupMenu;
 
 const Me = imports.misc.extensionUtils.getCurrentExtension();
@@ -31,22 +30,13 @@ const Encoder = Me.imports.encoder.getInstance();
 /*
  *  RssPopupSubMenuMenuItem class that extends PopupSubMenuMenuItem. Holds RSS feed articles
  */
-const RssPopupSubMenuMenuItem = new Lang.Class({
+const RssPopupSubMenuMenuItem = class RssPopupSubMenuMenuItem extends PopupMenu.PopupSubMenuMenuItem {
 
-    Name: 'RssPopupSubMenuMenuItem',
-    Extends: PopupMenu.PopupSubMenuMenuItem,
-
-    /*
-     *  Initialize instance of RssPopupSubMenuMenuItem class
-     *  publisher - RSS feed publisher
-     *  nitems - number of articles
-     */
-    _init: function(publisher, nitems) {
-
+    constructor(publisher, nitems) {
         let title = publisher.Title;
         if (title.length > 128)
             title = title.substr(0, 128) + "...";
 
-        this.parent(Encoder.htmlDecode(title) + ' (' + nitems + ')');
+        super(Encoder.htmlDecode(title) + ' (' + nitems + ')');
     }
-});
+};

@@ -21,7 +21,6 @@
  * along with gnome-shell-extension-rss-feed.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-const Lang = imports.lang;
 const Main = imports.ui.main;
 const Mainloop = imports.mainloop;
 const Me = imports.misc.extensionUtils.getCurrentExtension();
@@ -52,16 +51,9 @@ const DEBUG_ENABLED_KEY = 'enable-debug';
 /*
  *  Main RSS Feed extension class
  */
-const RssFeedButton = new Lang.Class({
-
-    Name: 'RssFeedButton',
-    Extends: PanelMenu.Button,
-
-    /*
-     *  Initialize instance of RssFeedButton class
-     */
-    _init: function() {
-        this.parent(0.0, "RSS Feed");
+const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
+    constructor() {
+        super(0.0, "RSS Feed");
 
         this._httpSession = null;
         this._startIndex = 0;
@@ -105,16 +97,16 @@ const RssFeedButton = new Lang.Class({
         this._buttonMenu.actor.add_actor(reloadBtn);
         this._buttonMenu.actor.add_actor(settingsBtn);
 
-        prevBtn.connect('clicked', Lang.bind(this, this._onPreviousBtnClicked));
-        nextBtn.connect('clicked', Lang.bind(this, this._onNextBtnClicked));
-        reloadBtn.connect('clicked', Lang.bind(this, this._realoadRssFeeds));
-        settingsBtn.connect('clicked', Lang.bind(this, this._onSettingsBtnClicked));
+        prevBtn.connect('clicked', this._onPreviousBtnClicked.bind(this));
+        nextBtn.connect('clicked', this._onNextBtnClicked.bind(this));
+        reloadBtn.connect('clicked', this._realoadRssFeeds.bind(this));
+        settingsBtn.connect('clicked', this._onSettingsBtnClicked.bind(this));
 
         this.menu.addMenuItem(this._buttonMenu);
 
         // loading data on startup
         this._realoadRssFeeds();
-    },
+    }
 
     /*
      *  Frees resources of extension
@@ -237,14 +229,14 @@ const RssFeedButton = new Lang.Class({
                 if (url.indexOf('?') != -1)
                     url = url.substr(0, url.indexOf('?'));
 
-                this._httpGetRequestAsync(url, JSON.parse(jsonObj), i, Lang.bind(this, this._onDownload));
+                this._httpGetRequestAsync(url, JSON.parse(jsonObj), i, this._onDownload.bind(this));
             }
         }
 
         // set timeout if enabled
         if (this._updateInterval > 0) {
             Log.Debug("Next scheduled reload after " + this._updateInterval*60 + " seconds");
-            this._timeout = Mainloop.timeout_add_seconds(this._updateInterval*60, Lang.bind(this, this._realoadRssFeeds));
+            this._timeout = Mainloop.timeout_add_seconds(this._updateInterval*60, this._realoadRssFeeds.bind(this));
         }
     },
 
@@ -271,7 +263,7 @@ const RssFeedButton = new Lang.Class({
 
         let request = Soup.form_request_new_from_hash('GET', url, params);
 
-        this._httpSession.queue_message(request, Lang.bind(this, function(httpSession, message) {
+        this._httpSession.queue_message(request, (httpSession, message) => {
 
             Log.Debug("[" + position + "] Soup HTTP GET reponse. Status code: " + message.status_code +
             " Content Type: " + message.response_headers.get_one("Content-Type"));

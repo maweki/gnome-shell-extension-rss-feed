@@ -21,8 +21,6 @@
  * along with gnome-shell-extension-rss-feed.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-const Lang = imports.lang;
-
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 //const Log = Me.imports.logger;
 
@@ -30,39 +28,19 @@ const Me = imports.misc.extensionUtils.getCurrentExtension();
  *  Base 'abstract' class for RSS parser. Every format inherits from this class
  *  and must implements all empty methods
  */
-const BaseParser = new Lang.Class({
-
-    Name: 'BaseParser',
-
-    /*
-     *  Array of RSS articles
-     */
-    Items: [],
-
-    /*
-     *  RSS publisher
-     */
-    Publisher: {
-        Title: '',
-        HttpLink: '',
-        Description: '',
-        PublishDate: ''
-    },
-
-    /*
-     *  Initialize the instance of BaseParser class
-     *  root - root element of feed file
-     */
-    _init: function(root) {
-
+const BaseParser = class BaseParser {
+    constructor(root) {
         this._root = root;
-    },
+        this.Items = [];
+        this.Publisher = {
+            Title: '',
+            HttpLink: '',
+            Description: '',
+            PublishDate: ''
+        };
+    }
 
-    /*
-     *  Initialize RSS article item object
-     */
-    _initItem: function() {
-
+    _initItem() {
         let item = {
             Title: '',
             HttpLink: '',
@@ -73,39 +51,26 @@ const BaseParser = new Lang.Class({
         };
 
         return item;
-    },
+    }
 
-    /*
-     *  Clears publisher and items
-     */
-    clear: function() {
-
+    clear() {
         while(this.Items.length > 0)
             this.Items.pop();
         this.Publisher.Title = '';
         this.Publisher.HttpLink = '';
         this.Publisher.Description = '';
         this.Publisher.PublishDate = '';
-    },
+    }
 
-    /*
-     *  Abstract function to Parse feed file
-     */
-    parse: function() {
-        // child classes implements this 'abstract' function
-    },
-
-    /*
-     *  Abstract function to Parse publisher
-     */
-    _parsePublisher: function(childElements) {
-        // child classes implements this 'abstract' function
-    },
-
-    /*
-     *  Abstract function to Parse item
-     */
-    _parseItem: function(itemElements) {
+    parse() {
         // child classes implements this 'abstract' function
     }
-});
+
+    _parsePublisher(childElements) {
+        // child classes implements this 'abstract' function
+    }
+
+    _parseItem(itemElements) {
+        // child classes implements this 'abstract' function
+    }
+};
