@@ -111,7 +111,7 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
     /*
      *  Frees resources of extension
      */
-    stop: function() {
+    stop() {
 
         if (this._httpSession)
             this._httpSession.abort();
@@ -122,12 +122,12 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
 
         if (this._timeout)
             Mainloop.source_remove(this._timeout);
-    },
+    }
 
     /*
      *  Get variables from GSettings
      */
-    _getSettings: function() {
+    _getSettings() {
 
         Log.Debug("Get variables from GSettings");
 
@@ -141,46 +141,46 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
         Log.Debug("Update interval: " + this._updateInterval +
                   " Visible items: " + this._itemsVisible +
                   " RSS sources: " + this._rssFeedsSources);
-    },
+    }
 
     /*
      *  On settings button clicked callback
      */
-    _onSettingsBtnClicked: function() {
+    _onSettingsBtnClicked() {
 
         this.menu.actor.hide();
         Util.spawn(["gnome-shell-extension-prefs", "rss-feed@gnome-shell-extension.todevelopers.github.com"]);
-    },
+    }
 
     /*
      *  On previous button clicked callback
      */
-    _onPreviousBtnClicked: function() {
+    _onPreviousBtnClicked() {
 
         this._startIndex -= this._itemsVisible;
         if (this._startIndex < 0)
             this._startIndex = 0
         this._refreshExtensionUI();
-    },
+    }
 
     /*
      *  On next button clicked callback
      */
-    _onNextBtnClicked: function() {
+    _onNextBtnClicked() {
 
         if (this._startIndex + this._itemsVisible < this._rssFeedsSources.length)
         {
             this._startIndex += this._itemsVisible;
             this._refreshExtensionUI();
         }
-    },
+    }
 
     /*
      *  Returns JSON object that represents HTTP (GET method) parameters
      *  stored in URL
      *  url - HTTP request URL
      */
-    _getParametersAsJson: function(url) {
+    _getParametersAsJson(url) {
 
         if (url.indexOf('?') == -1)
             return "{}";
@@ -199,12 +199,12 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
         jsonObj += "}";
 
         return jsonObj;
-    },
+    }
 
     /*
      *  Scheduled reload of RSS feeds from sources set in settings
      */
-    _realoadRssFeeds: function() {
+    _realoadRssFeeds() {
 
         this._getSettings();
 
@@ -238,7 +238,7 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
             Log.Debug("Next scheduled reload after " + this._updateInterval*60 + " seconds");
             this._timeout = Mainloop.timeout_add_seconds(this._updateInterval*60, this._realoadRssFeeds.bind(this));
         }
-    },
+
 
     /*
      *  Creates asynchronous HTTP GET request through Soup interface
@@ -247,7 +247,7 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
      *  position - Position in RSS sources list
      *  callback - calls on HTTP GET request response
      */
-    _httpGetRequestAsync: function(url, params, position, callback) {
+    _httpGetRequestAsync(url, params, position, callback) {
 
         if (this._httpSession == null)
             this._httpSession = new Soup.SessionAsync();
@@ -270,17 +270,17 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
 
             if (message.response_body.data)
                 callback(message.response_body.data, position);
-        }));
-    },
+        });
+    }
 
     /*
      *  On HTTP request response download callback
      *  responseData - response data
      *  position - Position in RSS sources list
      */
-    _onDownload: function(responseData, position) {
+    _onDownload(responseData, position) {
 
-        let rssParser = new Parser.createRssParser(responseData);
+        let rssParser = Parser.createRssParser(responseData);
 
         if (rssParser == null)
             return;
@@ -315,12 +315,12 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
         this._lastUpdateTime.set_label(_("Last update")+': ' + new Date().toLocaleTimeString());
 
         rssParser.clear();
-    },
+    }
 
     /*
      *  Reloads feeds section
      */
-    _refreshExtensionUI: function() {
+    _refreshExtensionUI() {
 
         this._feedsSection.removeAll();
 
@@ -355,7 +355,7 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
 
         }
     }
-});
+};
 
 /*
  *  Extension widget instance
