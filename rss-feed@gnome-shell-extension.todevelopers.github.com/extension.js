@@ -238,7 +238,7 @@ const RssFeedButton = class RssFeedButton extends PanelMenu.Button {
             Log.Debug("Next scheduled reload after " + this._updateInterval*60 + " seconds");
             this._timeout = Mainloop.timeout_add_seconds(this._updateInterval*60, this._realoadRssFeeds.bind(this));
         }
-
+    }
 
     /*
      *  Creates asynchronous HTTP GET request through Soup interface
